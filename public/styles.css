@@ -792,6 +792,26 @@ html, body {
   cursor: pointer;
 }
 
+.creator-footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 2px 0 0;
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.creator-footer a {
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.creator-footer a:hover {
+  color: var(--accent-rum);
+}
+
 /* Pixel pirate runner */
 .captain-runner {
   position: fixed;
