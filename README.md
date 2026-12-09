@@ -4,9 +4,9 @@ Lightweight, mobile-first web app inspired by the Apple iOS Compass that finds t
 
 ## Deploy to Vercel (1-Step)
 
-Static frontend files live in `public/` (served directly by Vercel Edge CDN), and `server.mjs` provides the `/api/*` backend proxy using zero dependencies.
+Frontend files live in `public/`. Vercel deploys `server.mjs` as the root entrypoint, so `vercel.json` includes those files in its function bundle; the server serves the frontend and `/api/*` routes.
 
-1. Push to GitHub and import the repository in Vercel with the repository root as the **Project Root**. `vercel.json` explicitly publishes `public/`, so the frontend HTML, styles, and scripts are all available from the site root.
+1. Push to GitHub and import the repository in Vercel with the repository root as the **Project Root**. `vercel.json` ensures the `public/` files are bundled with the server.
 2. Add `GOOGLE_MAPS_API_KEY` in **Vercel Project Settings → Environment Variables** (with **Places API (New)** and **Routes API** enabled in Google Cloud).
 3. Redeploy. End users never enter an API key.
 
