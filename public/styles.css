@@ -791,3 +791,113 @@ html, body {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Pixel pirate runner */
+.captain-runner {
+  position: fixed;
+  z-index: 12;
+  left: 0;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: 80px;
+  height: 112px;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.72));
+  animation: captain-crossing 14s linear infinite;
+  will-change: transform;
+}
+
+.captain-pixel {
+  position: absolute;
+  inset: 0;
+  width: 80px;
+  height: 112px;
+  image-rendering: pixelated;
+  animation: captain-bounce 0.42s steps(2, end) infinite;
+}
+
+.captain-shadow {
+  position: absolute;
+  z-index: -1;
+  left: 14px;
+  bottom: 0;
+  width: 52px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 159, 10, 0.16);
+  filter: blur(1px);
+  animation: captain-shadow 0.42s steps(2, end) infinite;
+}
+
+.captain-arm-front,
+.captain-leg-front {
+  transform-origin: 52px 60px;
+  animation: captain-pump-front 0.84s steps(2, end) infinite;
+}
+
+.captain-arm-back,
+.captain-leg-back {
+  transform-origin: 28px 60px;
+  animation: captain-pump-back 0.84s steps(2, end) infinite;
+}
+
+.captain-arm-front,
+.captain-leg-front,
+.captain-arm-back,
+.captain-leg-back {
+  transform-box: fill-box;
+}
+
+@keyframes captain-crossing {
+  0% { transform: translateX(-100px); }
+  100% { transform: translateX(calc(100vw + 100px)); }
+}
+
+@keyframes captain-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes captain-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.45; }
+  50% { transform: scaleX(0.72); opacity: 0.25; }
+}
+
+@keyframes captain-pump-front {
+  0%, 100% { transform: rotate(-9deg) translateY(2px); }
+  50% { transform: rotate(11deg) translateY(-2px); }
+}
+
+@keyframes captain-pump-back {
+  0%, 100% { transform: rotate(10deg) translateY(-2px); }
+  50% { transform: rotate(-11deg) translateY(2px); }
+}
+
+@media (max-width: 360px), (max-height: 650px) {
+  .captain-runner,
+  .captain-pixel {
+    width: 62px;
+  }
+
+  .captain-runner {
+    height: 87px;
+  }
+
+  .captain-pixel {
+    height: 87px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captain-runner {
+    animation-duration: 28s;
+  }
+
+  .captain-pixel,
+  .captain-shadow,
+  .captain-arm-front,
+  .captain-arm-back,
+  .captain-leg-front,
+  .captain-leg-back {
+    animation: none;
+  }
+}
