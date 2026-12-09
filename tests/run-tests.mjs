@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { evaluateStoreHours } from '../js/hours.js';
-import { computeBearing, formatDistance } from '../js/geo.js';
-import { selectReachableStore } from '../js/selector.js';
+import { evaluateStoreHours } from '../public/js/hours.js';
+import { computeBearing, formatDistance } from '../public/js/geo.js';
+import { selectReachableStore } from '../public/js/selector.js';
 
 test('Unknown or missing hours never assumed open', () => {
   for (const val of [null, undefined, '', 'unknown', '24/7 maybe', '10:00+', { periods: [] }]) {

@@ -2,16 +2,22 @@
 
 Lightweight, mobile-first web app inspired by the Apple iOS Compass that finds the nearest liquor store you can actually reach before closing.
 
-## Setup (Zero Dependencies)
+## Deploy to Vercel (1-Step)
 
-1. Copy `.env.example` to `.env` and add your server-side Google Maps API key (with **Places API (New)** and **Routes API** enabled):
+Static frontend files live in `public/` (served directly by Vercel Edge CDN), and `server.mjs` provides the `/api/*` backend proxy using zero dependencies.
+
+1. Push to GitHub and import the repository in Vercel (no build command or output directory override needed — Vercel detects `public/` and `server.mjs` automatically).
+2. Add `GOOGLE_MAPS_API_KEY` in **Vercel Project Settings → Environment Variables** (with **Places API (New)** and **Routes API** enabled in Google Cloud).
+3. Redeploy. End users never enter an API key.
+
+## Run Locally (Zero Dependencies)
+
+1. Copy `.env.example` to `.env` and add your `GOOGLE_MAPS_API_KEY`:
 
 ```env
 GOOGLE_MAPS_API_KEY=your_google_maps_api_key
 PORT=3000
 ```
-
-End users never need to enter any API key — the lightweight Node server proxies Google Places & Live Traffic Routes securely and automatically falls back to OpenStreetMap + OSRM if no key is configured.
 
 2. Start the server (Node 18+):
 

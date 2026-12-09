@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 loadDotEnv(path.join(__dirname, '.env'));
 
@@ -300,8 +301,8 @@ async function handleStatic(reqUrl, res) {
   let reqPath = decodeURIComponent(reqUrl.pathname);
   if (reqPath === '/') reqPath = '/index.html';
 
-  const resolved = path.resolve(__dirname, `.${reqPath}`);
-  if (!resolved.startsWith(__dirname) || resolved.endsWith('.env')) {
+  const resolved = path.resolve(PUBLIC_DIR, `.${reqPath}`);
+  if (!resolved.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
