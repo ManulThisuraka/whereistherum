@@ -47,12 +47,6 @@
       </button>
     </header>
 
-    <!-- Mode Pill (only visible in Demo Mode or Live Compass Sensor prompt) -->
-    <div id="modeBanner" class="mode-banner hidden" role="status">
-      <span id="modeBannerText"></span>
-      <button id="exitDemoBtn" class="mode-link hidden" type="button">Use Live GPS</button>
-    </div>
-
     <!-- Main Compass & Store View -->
     <main class="main-stage">
       <!-- Apple Compass-inspired Dial -->
@@ -156,9 +150,6 @@
             aria-disabled="true">
             Navigate
           </a>
-          <button id="demoFallbackBtn" class="secondary-btn hidden" type="button">
-            Try Demo Scenario
-          </button>
         </div>
 
         <button id="storesCheckedBtn" class="quiet-link hidden" type="button">
@@ -182,7 +173,7 @@
       </div>
     </div>
 
-    <!-- Bottom Sheet: Settings & Demo Scenarios -->
+    <!-- Bottom Sheet: Settings -->
     <div id="settingsModal" class="sheet-backdrop hidden" role="dialog" aria-modal="true"
       aria-labelledby="settingsModalTitle">
       <div class="sheet-panel">
@@ -223,19 +214,6 @@
             </div>
             <span class="provider-pill" id="providerStatusPill">—</span>
           </div>
-        </div>
-
-        <div class="settings-divider"></div>
-
-        <div class="settings-group">
-          <div class="setting-section-label">TEST SCENARIOS (SIMULATED)</div>
-          <div class="demo-grid">
-            <button class="demo-chip" data-demo="close-call" type="button">Close Call (Buffer)</button>
-            <button class="demo-chip" data-demo="traffic-detour" type="button">Traffic Re-order</button>
-            <button class="demo-chip" data-demo="overnight" type="button">Overnight Hours</button>
-            <button class="demo-chip" data-demo="all-closed" type="button">All Closed</button>
-          </div>
-          <button id="resetLiveBtn" class="reset-live-btn hidden" type="button">Return to Live GPS</button>
         </div>
       </div>
     </div>

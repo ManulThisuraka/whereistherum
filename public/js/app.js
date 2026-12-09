@@ -1,5 +1,6 @@
 import {
   bearingToCardinal,
+  computeBearing,
   formatDistance,
   formatDuration,
   getCurrentPosition,
@@ -8,7 +9,6 @@ import { formatLocalTime } from './hours.js';
 import {
   fetchNearbyStoresGoogle,
   fetchNearbyStoresOverpass,
-  getDemoScenario,
   getGoogleBatchETAs,
   getOSRMBatchETAs,
   getServerCapabilities,
@@ -25,12 +25,12 @@ const DEFAULT_SETTINGS = {
 const state = {
   settings: loadSettings(),
   capabilities: { googleMapsEnabled: false, provider: 'osm' },
-  mode: 'live', // 'live' | 'demo'
-  demoKey: null,
   location: null,
   rawStores: [],
   selectionResult: null,
   deviceHeading: null,
+  gpsHeading: null,
+  locationWatchId: null,
   sensorActive: false,
   ringAngle: 0,
   needleAngle: 0,
@@ -40,10 +40,6 @@ const state = {
 const el = {
   refreshBtn: document.getElementById('refreshBtn'),
   settingsBtn: document.getElementById('settingsBtn'),
-  modeBanner: document.getElementById('modeBanner'),
-  modeBannerText: document.getElementById('modeBannerText'),
-  exitDemoBtn: document.getElementById('exitDemoBtn'),
-
   compassTicks: document.getElementById('compassTicks'),
   compassRing: document.getElementById('compassRing'),
   targetNeedle: document.getElementById('targetNeedle'),
@@ -67,7 +63,6 @@ const el = {
   valMargin: document.getElementById('valMargin'),
 
   directionsBtn: document.getElementById('directionsBtn'),
-  demoFallbackBtn: document.getElementById('demoFallbackBtn'),
   storesCheckedBtn: document.getElementById('storesCheckedBtn'),
 
   storesModal: document.getElementById('storesModal'),
@@ -83,7 +78,6 @@ const el = {
   unitMi: document.getElementById('unitMi'),
   providerStatusDesc: document.getElementById('providerStatusDesc'),
   providerStatusPill: document.getElementById('providerStatusPill'),
-  resetLiveBtn: document.getElementById('resetLiveBtn'),
 };
 
 function loadSettings() {
@@ -155,8 +149,11 @@ function shortestTargetAngle(current, target) {
 }
 
 function updateCompassVisuals(bearingDegrees) {
-  if (Number.isFinite(state.deviceHeading)) {
-    state.ringAngle = shortestTargetAngle(state.ringAngle, -state.deviceHeading);
+  const heading = Number.isFinite(state.deviceHeading)
+    ? state.deviceHeading
+    : state.gpsHeading;
+  if (Number.isFinite(heading)) {
+    state.ringAngle = shortestTargetAngle(state.ringAngle, -heading);
     el.compassRing.style.transform = `rotate(${state.ringAngle.toFixed(1)}deg)`;
   } else {
     state.ringAngle = shortestTargetAngle(state.ringAngle, 0);
@@ -177,13 +174,42 @@ function updateCompassVisuals(bearingDegrees) {
 }
 
 function buildDirectionsUrl(destination, origin) {
-  const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
   const daddr = `${destination.lat},${destination.lng}`;
-  if (isApple) {
-    return `https://maps.apple.com/?daddr=${daddr}&dirflg=d`;
-  }
   const saddr = origin ? `&origin=${origin.lat},${origin.lng}` : '';
   return `https://www.google.com/maps/dir/?api=1${saddr}&destination=${daddr}&travelmode=driving`;
+}
+
+function updateTrackedLocation(coords) {
+  state.location = {
+    lat: coords.latitude,
+    lng: coords.longitude,
+  };
+  state.gpsHeading = Number.isFinite(coords.heading)
+    ? coords.heading
+    : null;
+
+  const store = state.selectionResult?.recommended;
+  if (store) {
+    store.bearingDegrees = computeBearing(state.location, store.location);
+    el.directionsBtn.href = buildDirectionsUrl(store.location, state.location);
+    updateCompassVisuals(store.bearingDegrees);
+  }
+}
+
+function startLocationWatch() {
+  if (state.locationWatchId !== null || !('geolocation' in navigator)) return;
+
+  state.locationWatchId = navigator.geolocation.watchPosition(
+    (position) => updateTrackedLocation(position.coords),
+    () => {
+      el.statusText.textContent = 'Live location unavailable · refresh to retry';
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 12000,
+    }
+  );
 }
 
 function setLoadingState(message) {
@@ -194,7 +220,6 @@ function setLoadingState(message) {
   el.storeName.textContent = 'Scanning Horizon…';
   el.storeSubline.textContent = '';
   el.explanationStrip.classList.add('hidden');
-  el.demoFallbackBtn.classList.add('hidden');
   el.directionsBtn.classList.add('disabled');
   el.directionsBtn.setAttribute('aria-disabled', 'true');
   el.distanceVal.textContent = '—';
@@ -216,7 +241,6 @@ function setErrorState(message) {
   el.valMargin.textContent = '—';
   el.directionsBtn.classList.add('disabled');
   el.directionsBtn.setAttribute('aria-disabled', 'true');
-  el.demoFallbackBtn.classList.remove('hidden');
   el.storesCheckedBtn.classList.add('hidden');
   updateCompassVisuals(null);
 }
@@ -347,15 +371,15 @@ function renderStoresBreakdown() {
 }
 
 async function runLiveFlow() {
-  state.mode = 'live';
-  state.demoKey = null;
-  el.modeBanner.classList.add('hidden');
-  el.resetLiveBtn.classList.add('hidden');
-
   try {
     setLoadingState('Acquiring GPS…');
     const pos = await getCurrentPosition();
-    state.location = { lat: pos.lat, lng: pos.lng };
+    updateTrackedLocation({
+      latitude: pos.lat,
+      longitude: pos.lng,
+      heading: pos.heading,
+    });
+    startLocationWatch();
 
     setLoadingState('Finding liquor stores…');
     const caps = await getServerCapabilities();
@@ -416,34 +440,8 @@ async function runLiveFlow() {
   }
 }
 
-async function runDemoScenario(key) {
-  const scenario = getDemoScenario(key);
-  state.mode = 'demo';
-  state.demoKey = key;
-  state.location = scenario.origin;
-  state.rawStores = scenario.stores;
-
-  el.modeBannerText.textContent = `Demo: ${scenario.label} · ${formatLocalTime(scenario.now)}`;
-  el.modeBanner.classList.remove('hidden');
-  el.exitDemoBtn.classList.remove('hidden');
-  el.resetLiveBtn.classList.remove('hidden');
-  el.demoFallbackBtn.classList.add('hidden');
-
-  const result = await selectReachableStore({
-    currentLocation: scenario.origin,
-    stores: scenario.stores,
-    getDrivingETA: async (_orig, _dest, store) => store.demoRoute,
-    now: scenario.now,
-    safetyBufferMinutes: state.settings.safetyBufferMinutes,
-  });
-
-  renderSelection(result);
-}
-
 async function reevaluateCurrentData() {
-  if (state.mode === 'demo' && state.demoKey) {
-    await runDemoScenario(state.demoKey);
-  } else if (state.location && state.rawStores.length > 0) {
+  if (state.location && state.rawStores.length > 0) {
     await runLiveFlow();
   }
 }
@@ -513,23 +511,7 @@ function startOrientationListener() {
 }
 
 function bindEvents() {
-  el.refreshBtn.addEventListener('click', () => {
-    if (state.mode === 'demo' && state.demoKey) {
-      runDemoScenario(state.demoKey);
-    } else {
-      runLiveFlow();
-    }
-  });
-
-  el.exitDemoBtn.addEventListener('click', runLiveFlow);
-  el.resetLiveBtn.addEventListener('click', () => {
-    el.settingsModal.classList.add('hidden');
-    runLiveFlow();
-  });
-
-  el.demoFallbackBtn.addEventListener('click', () => {
-    runDemoScenario('close-call');
-  });
+  el.refreshBtn.addEventListener('click', runLiveFlow);
 
   // Stores breakdown sheet
   el.storesCheckedBtn.addEventListener('click', () => {
@@ -576,13 +558,6 @@ function bindEvents() {
     if (state.selectionResult) renderSelection(state.selectionResult);
   });
 
-  document.querySelectorAll('.demo-chip').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-demo');
-      el.settingsModal.classList.add('hidden');
-      runDemoScenario(key);
-    });
-  });
 }
 
 async function init() {
@@ -596,14 +571,7 @@ async function init() {
     syncProviderUI();
   });
 
-  // Support deep-linking directly into a test scenario via ?demo=close-call
-  const params = new URLSearchParams(window.location.search);
-  const demoParam = params.get('demo');
-  if (demoParam) {
-    runDemoScenario(demoParam);
-  } else {
-    runLiveFlow();
-  }
+  runLiveFlow();
 }
 
 init();

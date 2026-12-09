@@ -108,36 +108,6 @@ html, body {
   to { transform: rotate(360deg); }
 }
 
-/* Mode Banner */
-.mode-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 10px;
-  max-width: 100%;
-  padding: 6px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 159, 10, 0.32);
-  background: rgba(255, 159, 10, 0.08);
-  font-size: 0.75rem;
-  line-height: 1.35;
-  text-align: center;
-  color: #ffd089;
-  align-self: center;
-}
-
-.mode-link {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #ffffff;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* Main Stage */
 .main-stage {
   flex: 1;
@@ -478,19 +448,6 @@ html, body {
   pointer-events: none;
 }
 
-.secondary-btn {
-  flex: 1;
-  height: 48px;
-  border-radius: 999px;
-  border: 1px solid var(--border-hairline);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
 .quiet-link {
   margin-top: 4px;
   background: none;
@@ -739,57 +696,6 @@ html, body {
   border-color: rgba(48, 209, 88, 0.35);
   background: rgba(48, 209, 88, 0.12);
   color: #82f09d;
-}
-
-.settings-divider {
-  height: 1px;
-  background: var(--border-hairline);
-  margin: 18px 0 14px;
-}
-
-.setting-section-label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text-tertiary);
-}
-
-.demo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.demo-chip {
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--border-hairline);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.demo-chip:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 159, 10, 0.45);
-}
-
-.reset-live-btn {
-  width: 100%;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(48, 209, 88, 0.35);
-  background: rgba(48, 209, 88, 0.1);
-  color: #82f09d;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .creator-footer {

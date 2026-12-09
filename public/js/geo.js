@@ -105,7 +105,7 @@ export function getCurrentPosition(options = {}) {
       },
       (err) => {
         const messages = {
-          1: 'Location access was denied. Enable GPS permissions or try Demo Mode.',
+          1: 'Location access was denied. Enable GPS permissions and try again.',
           2: 'Unable to determine your GPS position right now.',
           3: 'GPS location request timed out.',
         };
