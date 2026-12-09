@@ -1,0 +1,13 @@
+{
+  "name": "where-is-the-rum",
+  "version": "1.0.0",
+  "description": "Lightweight, mobile-first iOS Compass-inspired web app to find the nearest liquor store you can reach before closing.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run-tests.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
